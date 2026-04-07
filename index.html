@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPEDISI PRO</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<style>
+body{
+  font-family:'Poppins',sans-serif;
+
+  /* background tetap */
+  background: url('bg.jpg') no-repeat center center;
+  background-size: cover;
+  background-attachment: fixed;
+
+  color:white;
+  margin:0;
+}
+
+/* container */
+.container{
+  max-width:500px;
+  margin:auto;
+  padding:20px;
+}
+
+/* 🔥 CARD / BOX LEBIH SOLID & MODERN */
+.card, #loginBox, #registerBox, #ownerApp, #driverApp, #adminApp{
+  background: rgba(15, 23, 42, 0.75); /* 🔥 transparan dikit */
+  backdrop-filter: blur(8px);
+
+  padding:20px;
+  border-radius:18px;
+  margin-top:15px;
+
+  border:1px solid rgba(255,255,255,0.1);
+
+  box-shadow: 
+    0 8px 25px rgba(0,0,0,0.5);
+
+  transition:0.25s;
+}
+
+.card:hover{
+  transform: translateY(-3px);
+}
+
+/* input */
+input, select{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+
+  border:1px solid rgba(255,255,255,0.25);
+  background: rgba(2, 6, 23, 0.85); /* lebih kontras */
+  color:white;
+
+  font-size:14px;
+  margin-top:6px;
+
+  transition:0.2s;
+}
+
+/* placeholder */
+input::placeholder{
+  color:#cbd5e1;
+}
+
+/* focus effect */
+input:focus, select:focus{
+  outline:none;
+  border-color:#22c55e;
+  box-shadow: 0 0 0 2px rgba(34,197,94,0.35);
+}
+
+/* tombol */
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:12px;
+  border:none;
+
+  background: linear-gradient(135deg,#22c55e,#16a34a);
+  color:white;
+  font-weight:bold;
+
+  cursor:pointer;
+  transition:0.2s;
+}
+
+button:hover{
+  transform: scale(1.03);
+  background: linear-gradient(135deg,#16a34a,#15803d);
+}
+
+/* logout button */
+.logout-btn{
+  margin-top:15px;
+  background: linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.logout-btn:hover{
+  background: linear-gradient(135deg,#dc2626,#b91c1c);
+}
+
+/* judul */
+h2{
+  text-align:center;
+  font-weight:700;
+  color:white;
+}
+
+/* subjudul */
+h3{
+  margin-top:0;
+}
+
+/* text kecil */
+p{
+  text-align:center;
+  color:#cbd5e1;
+}
+
+/* gambar */
+img{
+  margin-top:10px;
+  border-radius:12px;
+}
+
+/* form group */
+.form-group{
+  margin-top:10px;
+}
+
+/* fix layout */
+*{
+  box-sizing: border-box;
+}
+
+.loading{
+  display:inline-block;
+  width:18px;
+  height:18px;
+  border:3px solid rgba(255,255,255,0.3);
+  border-top:3px solid white;
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+  0%{ transform:rotate(0deg); }
+  100%{ transform:rotate(360deg); }
+}
+
+.admin-table{
+  width:100%;
+  border-collapse: collapse;
+  margin-top:10px;
+  font-size:13px;
+}
+
+.admin-table th{
+  background: rgba(255,255,255,0.1);
+  padding:10px;
+  text-align:left;
+}
+
+.admin-table td{
+  padding:10px;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+.admin-table tr:hover{
+  background: rgba(255,255,255,0.05);
+}
+
+/* tombol kecil */
+.btn-kecil{
+  padding:6px 10px;
+  font-size:12px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  margin-right:4px;
+}
+
+.btn-disable{
+  background:#f59e0b;
+  color:white;
+}
+
+.btn-enable{
+  background:#22c55e;
+  color:white;
+}
+
+.btn-delete{
+  background:#ef4444;
+  color:white;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>🚚 TRUCK GO</h2>
+<p style="text-align:center;color:#94a3b8;font-size:13px">
+Solusi Ekspedisi Modern & Real-Time
+</p>
+
+<div class="container">
+
+<div id="loginBox">
+<h3>Login</h3>
+<input id="loginEmail" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<p onclick="showRegister()" style="cursor:pointer;color:#38bdf8">Daftar</p>
+</div>
+
+<div id="registerBox" style="display:none">
+<h3>Daftar</h3>
+<input id="regEmail">
+<input id="regPassword" type="password">
+<select id="regRole">
+<option value="owner">Owner</option>
+<option value="driver">Driver</option>
+<option value="admin">Admin</option>
+</select>
+<button onclick="registerUser()">Daftar</button>
+<button onclick="showLogin()" style="background:#64748b">
+  Tutup
+</button>
+</div>
+
+<div id="ownerApp" style="display:none">
+<h3>Kirim Barang</h3>
+
+<input id="jenis" placeholder="Jenis Barang">
+<input id="berat" placeholder="Berat">
+<input id="harga" placeholder="Harga">
+<input id="asal" placeholder="Kota Asal">
+<input id="alamatAsal" placeholder="Alamat Asal">
+<input id="tujuan" placeholder="Kota Tujuan">
+<input id="alamatTujuan" placeholder="Alamat Tujuan">
+
+<div class="form-group">
+<label>Foto Barang</label>
+<input type="file" id="fotoBarang">
+</div>
+
+<div class="form-group">
+<label>Preview Foto</label>
+<img id="previewFoto" style="width:100%;border-radius:10px;display:none"/>
+</div>
+
+<button onclick="kirimOrder(this)">Kirim Order</button>
+<button class="logout-btn" onclick="logoutUser()">🚪 Logout</button>
+</div>
+
+<div id="driverApp" style="display:none">
+<h3>Order Masuk</h3>
+<div id="listOrder"></div>
+<button class="logout-btn" onclick="logoutUser()">🚪 Logout</button>
+</div>
+
+<div id="adminApp" style="display:none">
+<button class="logout-btn" onclick="logoutUser()">🚪 Logout</button>
+<h3>User</h3>
+<div id="userList"></div>
+</div>
+
+</div>
+
+<script>
+var firebaseConfig = {
+  apiKey: "AIzaSyDQv810QgI1vQopA4p57z0feXkYXH0WW_U",
+  authDomain: "expedisi-2b0ad.firebaseapp.com",
+  databaseURL: "https://expedisi-2b0ad-default-rtdb.firebaseio.com",
+  projectId: "expedisi-2b0ad",
+  storageBucket: "expedisi-2b0ad.firebasestorage.app",
+  messagingSenderId: "31407543334",
+  appId: "1:31407543334:web:cbfa4885fbbc0c036542e7"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+
+/* ✅ FIX: ambil elemen DOM dengan benar */
+const loginBox = document.getElementById("loginBox");
+const registerBox = document.getElementById("registerBox");
+const ownerApp = document.getElementById("ownerApp");
+const driverApp = document.getElementById("driverApp");
+const adminApp = document.getElementById("adminApp");
+
+/* ================= AUTH ================= */
+
+function registerUser(){
+ let email = document.getElementById("regEmail").value.trim();
+ let pass = document.getElementById("regPassword").value.trim();
+ let role = document.getElementById("regRole").value;
+
+ if(!email || !pass){
+   alert("Email dan Password wajib diisi");
+   return;
+ }
+
+ firebase.auth().createUserWithEmailAndPassword(email, pass)
+ .then(res=>{
+   return db.ref("users/"+res.user.uid).set({
+     email: email,
+     role: role,
+     active: true
+   });
+ })
+ .then(()=>{
+   alert("✅ Daftar berhasil, silakan login");
+
+   // reset form
+   document.getElementById("regEmail").value = "";
+   document.getElementById("regPassword").value = "";
+
+   // pindah ke login
+   showLogin();
+ })
+ .catch(err=>{
+   // 🔥 tetap di form daftar
+   let msg = err.message;
+
+   if(msg.includes("email-already-in-use")){
+     msg = "Email sudah terdaftar";
+   }else if(msg.includes("weak-password")){
+     msg = "Password minimal 6 karakter";
+   }else if(msg.includes("invalid-email")){
+     msg = "Format email tidak valid";
+   }
+
+   alert("❌ " + msg);
+ });
+}
+
+function loginUser(){
+ let email = document.getElementById("loginEmail").value;
+ let pass = document.getElementById("loginPassword").value;
+
+ firebase.auth().signInWithEmailAndPassword(email, pass)
+ .then(res=>{
+   db.ref("users/"+res.user.uid).once("value")
+   .then(snap=>{
+     let u = snap.val();
+     if(!u || !u.active){
+       alert("Akun tidak aktif");
+       return;
+     }
+     showApp(u.role);
+   });
+ })
+ .catch(err=>{
+   alert(err.message);
+ });
+}
+
+function showApp(role){
+ loginBox.style.display="none";
+ registerBox.style.display="none";
+
+ if(role=="owner") ownerApp.style.display="block";
+ if(role=="driver") driverApp.style.display="block";
+ if(role=="admin") adminApp.style.display="block";
+}
+
+/* ================= ORDER ================= */
+
+function kirimOrder(btn){
+ let id = Date.now();
+
+ btn.disabled = true;
+ btn.innerHTML = '<span class="loading"></span> Mengirim...';
+
+ let jenis = document.getElementById("jenis").value;
+ let berat = document.getElementById("berat").value;
+ let harga = document.getElementById("harga").value;
+ let asal = document.getElementById("asal").value;
+ let alamatAsal = document.getElementById("alamatAsal").value;
+ let tujuan = document.getElementById("tujuan").value;
+ let alamatTujuan = document.getElementById("alamatTujuan").value;
+ let file = document.getElementById("fotoBarang").files[0];
+
+ if(!jenis || !berat || !harga || !asal || !alamatAsal || !tujuan || !alamatTujuan){
+   alert("Semua field wajib diisi");
+   btn.disabled = false;
+   btn.innerHTML = "Kirim Order";
+   return;
+ }
+
+ if(!file){
+   alert("Foto wajib diupload");
+   btn.disabled = false;
+   btn.innerText = "Kirim Order";
+   return;
+ }
+
+ // 🔥 UPLOAD KE CLOUDINARY
+ let formData = new FormData();
+ formData.append("file", file);
+ formData.append("upload_preset", "unsigned_preset"); // ganti jika beda
+
+ fetch("https://api.cloudinary.com/v1_1/dm6yntw0w/image/upload", {
+   method: "POST",
+   body: formData
+ })
+ .then(res => res.json())
+ .then(data => {
+
+   let url = data.secure_url;
+
+   return db.ref("orders/"+id).set({
+     jenis,
+     berat,
+     harga,
+     asal,
+     alamatAsal,
+     tujuan,
+     alamatTujuan,
+     foto: url,
+     status: "waiting"
+   });
+
+ })
+ .then(()=>{
+   alert("Order berhasil dikirim");
+
+   document.getElementById("jenis").value = "";
+   document.getElementById("berat").value = "";
+   document.getElementById("harga").value = "";
+   document.getElementById("asal").value = "";
+   document.getElementById("alamatAsal").value = "";
+   document.getElementById("tujuan").value = "";
+   document.getElementById("alamatTujuan").value = "";
+   document.getElementById("fotoBarang").value = "";
+   preview.style.display = "none";
+
+   btn.disabled = false;
+   btn.innerText = "Kirim Order";
+ })
+ .catch(err=>{
+   console.error(err);
+   alert("Upload gagal");
+   btn.disabled = false;
+   btn.innerText = "Kirim Order";
+ });
+}
+
+/* ================= DRIVER ================= */
+
+const listOrder = document.getElementById("listOrder");
+
+db.ref("orders").on("value", snap=>{
+ let data = snap.val() || {};
+ listOrder.innerHTML = "";
+
+ for(let id in data){
+   let o = data[id];
+   if(o.status == "waiting"){
+     listOrder.innerHTML += `
+<div class="card" style="margin-bottom:15px">
+
+  <div style="display:flex; gap:10px; align-items:center;">
+    <img src="${o.foto}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">
+
+    <div style="flex:1">
+      <b style="font-size:16px">${o.jenis}</b><br>
+      <span style="font-size:12px;color:#cbd5e1">
+        ${o.berat} • Rp ${o.harga}
+      </span>
+    </div>
+
+    <div style="color:#22c55e;font-weight:bold">
+      READY
+    </div>
+  </div>
+
+  <hr style="border:0;border-top:1px solid rgba(255,255,255,0.1);margin:10px 0">
+
+  <div style="font-size:13px;color:#e2e8f0">
+    📍 <b>Pickup</b><br>
+    ${o.asal} - ${o.alamatAsal}
+    <br><br>
+    🎯 <b>Tujuan</b><br>
+    ${o.tujuan} - ${o.alamatTujuan}
+  </div>
+
+  <button onclick="ambilOrder('${id}')">
+    Ambil Order
+  </button>
+
+</div>
+`;
+   }
+ }
+});
+
+function ambilOrder(id){
+ db.ref("orders/"+id).update({status:"diambil"});
+ alert("Order diambil");
+}
+
+/* ================= ADMIN ================= */
+
+const userList = document.getElementById("userList");
+
+db.ref("users").on("value", snap=>{
+ let data = snap.val() || {};
+ userList.innerHTML = `
+<table class="admin-table">
+<tr>
+  <th>Email</th>
+  <th>Role</th>
+  <th>Status</th>
+  <th>Aksi</th>
+</tr>
+</table>
+`;
+
+let table = userList.querySelector("table");
+
+ for(let uid in data){
+   let u = data[uid];
+   table.innerHTML += `
+<tr>
+  <td>${u.email}</td>
+  <td>${u.role}</td>
+  <td>${u.active ? "Aktif" : "Nonaktif"}</td>
+  <td>
+    <button class="btn-kecil btn-disable" onclick="disableUser('${uid}')">Disable</button>
+    <button class="btn-kecil btn-enable" onclick="enableUser('${uid}')">Enable</button>
+    <button class="btn-kecil btn-delete" onclick="deleteUser('${uid}')">Delete</button>
+  </td>
+</tr>
+`;
+ }
+});
+
+function disableUser(uid){
+ db.ref("users/"+uid).update({active:false});
+ alert("User dinonaktifkan");
+}
+
+function enableUser(uid){
+ db.ref("users/"+uid).update({active:true});
+ alert("User diaktifkan");
+}
+
+function deleteUser(uid){
+ if(confirm("Yakin mau hapus user ini?")){
+   db.ref("users/"+uid).remove()
+   .then(()=>{
+     alert("User dihapus");
+   })
+   .catch(()=>{
+     alert("Gagal hapus user");
+   });
+ }
+}
+
+/* ================= NAV ================= */
+
+function showRegister(){
+ loginBox.style.display="none";
+ registerBox.style.display="block";
+}
+
+function showLogin(){
+ registerBox.style.display="none";
+ loginBox.style.display="block";
+}
+
+const fotoInput = document.getElementById("fotoBarang");
+const preview = document.getElementById("previewFoto");
+
+fotoInput.addEventListener("change", function(){
+  const file = this.files[0];
+
+  if(file){
+    const reader = new FileReader();
+
+    reader.onload = function(e){
+      preview.src = e.target.result;
+      preview.style.display = "block";
+    }
+
+    reader.readAsDataURL(file);
+  }
+});
+
+function logoutUser(){
+  firebase.auth().signOut().then(()=>{
+    ownerApp.style.display = "none";
+    driverApp.style.display = "none";
+    adminApp.style.display = "none";
+
+    loginBox.style.display = "block";
+  }).catch(()=>{
+    alert("Gagal logout");
+  });
+}
+
+</script>
+
+</body>
+</html>
